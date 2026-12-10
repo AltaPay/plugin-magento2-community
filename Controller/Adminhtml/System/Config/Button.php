@@ -197,12 +197,27 @@ class Button extends Action
                         break;
                     }
                 }
+                if ($identifier === 'CreditCard') {
+                    $schemeCodes = array_map(static function ($scheme) {
+                        return $scheme->code ?? '';
+                    }, (array)($terminal->Schemes ?? []));
+                    $logo = implode(',', TerminalLogo::getKeysForSchemes($schemeCodes));
+                }
                 $terminals[] = [
                     'title' => $terminal->Title,
+                    'method' => (string)$identifier,
                     'identifier' => $logo
                 ];
             }
         }
+
+        // Show the payment method as the title, unless it is missing or shared by several terminals
+        $methodCount = array_count_values(array_column($terminals, 'method'));
+        foreach ($terminals as &$terminal) {
+            $isUnique = $terminal['method'] !== '' && $methodCount[$terminal['method']] === 1;
+            $terminal['label'] = $isUnique ? $terminal['method'] : $terminal['title'];
+        }
+        unset($terminal);
 
         return $terminals;
     }
@@ -224,7 +239,7 @@ class Button extends Action
 
             $this->resourceConfig->saveConfig(
                 'payment/terminal' . ($i + 1) . '/title',
-                $terminal['title'],
+                $terminal['label'] ?? $terminal['title'],
                 $scopeCode,
                 $currentStoreID
             );
