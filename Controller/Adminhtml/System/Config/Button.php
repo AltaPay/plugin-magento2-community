@@ -181,40 +181,66 @@ class Button extends Action
      */
     public function getTerminal($response, $currentCurrency)
     {
-        $terminals = [];
+        $terminals        = [];
         $terminalLogoList = $this->terminalLogo->toOptionArray();
 
         foreach ($response->Terminals as $terminal) {
-            if ($terminal->Country == $currentCurrency) {
-                $identifier = '';
-                if (isset($terminal->PrimaryMethod->Identifier)) {
-                    $identifier = $terminal->PrimaryMethod->Identifier;
-                }
-                $logo = null;
-                foreach ($terminalLogoList as $option) {
-                    if ($option['label'] === $identifier) {
-                        $logo = $option['value'];
-                        break;
-                    }
-                }
-                if ($identifier === 'CreditCard') {
-                    $schemeCodes = array_map(static function ($scheme) {
-                        return $scheme->code ?? '';
-                    }, (array)($terminal->Schemes ?? []));
-                    $logo = implode(',', TerminalLogo::getKeysForSchemes($schemeCodes));
-                }
-                $terminals[] = [
-                    'title' => $terminal->Title,
-                    'method' => (string)$identifier,
-                    'identifier' => $logo
-                ];
+            if ($terminal->Country != $currentCurrency) {
+                continue;
+            }
+
+            $identifier  = (string)($terminal->PrimaryMethod->Identifier ?? '');
+            $terminals[] = [
+                'title'      => $terminal->Title,
+                'method'     => $identifier,
+                'identifier' => $this->getLogo($terminal, $identifier, $terminalLogoList)
+            ];
+        }
+
+        return $this->setLabels($terminals);
+    }
+
+    /**
+     * The logo of a terminal. Card terminals get the logos of their schemes.
+     *
+     * @param $terminal         object
+     * @param $identifier       string
+     * @param $terminalLogoList array
+     *
+     * @return string|null
+     */
+    private function getLogo($terminal, $identifier, $terminalLogoList)
+    {
+        if ($identifier === 'CreditCard') {
+            $schemeCodes = array_map(static function ($scheme) {
+                return $scheme->code ?? '';
+            }, (array)($terminal->Schemes ?? []));
+
+            return implode(',', TerminalLogo::getKeysForSchemes($schemeCodes));
+        }
+
+        foreach ($terminalLogoList as $option) {
+            if ($option['label'] === $identifier) {
+                return $option['value'];
             }
         }
 
-        // Show the payment method as the title, unless it is missing or shared by several terminals
+        return null;
+    }
+
+    /**
+     * Show the payment method as the title, unless it is missing or shared by several terminals.
+     *
+     * @param $terminals array
+     *
+     * @return array
+     */
+    private function setLabels($terminals)
+    {
         $methodCount = array_count_values(array_column($terminals, 'method'));
+
         foreach ($terminals as &$terminal) {
-            $isUnique = $terminal['method'] !== '' && $methodCount[$terminal['method']] === 1;
+            $isUnique          = $terminal['method'] !== '' && $methodCount[$terminal['method']] === 1;
             $terminal['label'] = $isUnique ? $terminal['method'] : $terminal['title'];
         }
         unset($terminal);
