@@ -19,7 +19,7 @@ jobs:
 
       # Configure AWS credentials
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v3
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -27,7 +27,7 @@ jobs:
           mask-aws-account-id: true
 
       # Checkout the repository to the GitHub Actions runner
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           repository: AltaPay/plugin-infrastructure
           token: ${{ secrets.ACCESS_TOKEN }}
@@ -35,7 +35,7 @@ jobs:
 
       # Install version 1.0.8 of Terraform CLI
       - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v2
+        uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: 1.0.8
 
@@ -80,7 +80,7 @@ jobs:
 
       # Run Ansible playbook
       - name: Run playbook
-        uses: dawidd6/action-ansible-playbook@v2
+        uses: dawidd6/action-ansible-playbook@v8
         with:
           playbook: magento2-4-x.yml
           directory: deploy/plugins
@@ -113,13 +113,13 @@ jobs:
     steps:
 
       # Run Cypress tests
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: '${{env.TEST_BRANCH_NAME}}'
 
       - name: Create Cypress fixture config json
         id: create-json-2  # Second ID
-        uses: jsdaniell/create-json@v1.2.2
+        uses: jsdaniell/create-json@v1.2.4
         with:
           name: "config.json"
           json: '{"shopURL": "http://${{ needs.terraform.outputs.ip }}","adminURL": "http://${{ needs.terraform.outputs.ip }}/admin","adminUsername": "${{secrets.CMS_ADMIN_USER}}","adminPass": "${{secrets.CMS_ADMIN_PASS}}", "CC_TERMINAL_NAME": "${{secrets.CC_TERMINAL_NAME}}", "KLARNA_DKK_TERMINAL_NAME": "${{secrets.KLARNA_DKK_TERMINAL_NAME}}", "SUBSCRIPTION_TERMINAL_NAME": "${{secrets.SUBSCRIPTION_TERMINAL_NAME}}", "iDEAL_EUR_TERMINAL": "${{secrets.IDEAL_EUR_TERMINAL_NAME}}", "MOBILEPAY_TERMINAL_NAME": "${{secrets.MOBILEPAY_TERMINAL_NAME}}", "MOBILEPAY_TEST_PHONE": "${{secrets.MOBILEPAY_TEST_PHONE}}", "MOBILEPAY_TEST_PHONE_COUNTRY_CODE": "${{secrets.MOBILEPAY_TEST_PHONE_COUNTRY_CODE}}", "BANCONTACT_TERMINAL_NAME": "${{secrets.BANCONTACT_TERMINAL_NAME}}"}'
@@ -136,7 +136,7 @@ jobs:
         # after the test run completes
         # store screenshots
         # NOTE: screenshots will be generated only if E2E test failed
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: failure() || true
         with:
           name: cypress-screenshots
