@@ -465,24 +465,25 @@ class Order {
         cy.get('#save').click()
     }
 
+    // Open the Currency Options section only when its fields are not already visible
+    open_currency_options() {
+        cy.get('#currency_options_base').then(($base) => {
+            if (!$base.is(':visible')) {
+                cy.get('#currency_options-head').click()
+            }
+        })
+        cy.get('#currency_options_base').should('be.visible')
+    }
+
     change_currency_to_EUR_for_iDEAL() {
         cy.get('#menu-magento-backend-stores > [onclick="return false;"]').click({ force: true })
         cy.get('.item-system-config > a').click()
         cy.contains('Currency Setup').click()
-        cy.get('#currency_options-head').then(($cr) => {
-            if ($cr.hasClass('open')) {
-                cy.get('#currency_options_base').wait(2000).select('Euro')
-                cy.get('#currency_options_default').wait(2000).select('Euro')
-                cy.get('#currency_options_allow').wait(2000).select('Euro')
-                cy.get('#save').click().wait(2000)
-            } else {
-                cy.get('#currency_options-head').click()
-                cy.get('#currency_options_base').wait(2000).select('Euro')
-                cy.get('#currency_options_default').wait(2000).select('Euro')
-                cy.get('#currency_options_allow').wait(2000).select('Euro')
-                cy.get('#save').click().wait(2000)
-            }
-        })
+        this.open_currency_options()
+        cy.get('#currency_options_base').wait(2000).select('Euro')
+        cy.get('#currency_options_default').wait(2000).select('Euro')
+        cy.get('#currency_options_allow').wait(2000).select('Euro')
+        cy.get('#save').click().wait(2000)
         //Flush cache
         cy.get('#menu-magento-backend-system > [onclick="return false;"]').scrollIntoView().click({ force: true })
         cy.get('.item-system-cache > a').click()
@@ -507,7 +508,8 @@ class Order {
         cy.get('.item-sales-order > a').click().wait(9000)
         cy.xpath('//*[@id="container"]/div/div[4]/table/tbody/tr[1]/td[2]/div').click()
         cy.get('[data-ui-id="sales-order-tabs-tab-item-order-invoices"] > #sales_order_view_tabs_order_invoices').click().wait(5000)
-        cy.get('.data-grid-actions-cell > .action-menu-item').click().wait(2000)
+        cy.get('#sales_order_view_tabs_order_invoices_content').should('be.visible')
+        cy.get('#sales_order_view_tabs_order_invoices_content .data-grid-actions-cell > .action-menu-item', { timeout: 30000 }).should('be.visible').first().click().wait(2000)
         cy.get('#credit-memo > span').click({force: true}).wait(2000)
         cy.xpath('/html/body/div[2]/main/div[2]/div/div/form/div[2]/section[2]/div[2]/div[2]/div[3]/div[3]/button[2]/span').click()
         cy.wait(3000)
@@ -519,20 +521,11 @@ class Order {
         cy.get('.item-system-config > a').click()
         cy.get('#save').click()
         cy.contains('Currency Setup').click()
-        cy.get('#currency_options-head').then(($cr) => {
-            if ($cr.hasClass('open')) {
-                cy.get('#currency_options_base').select('Danish Krone')
-                cy.get('#currency_options_default').select('Danish Krone')
-                cy.get('#currency_options_allow').select('Danish Krone')
-                cy.get('#save').click().wait(2000)
-            } else {
-                cy.get('#currency_options-head').click()
-                cy.get('#currency_options_base').select('Danish Krone')
-                cy.get('#currency_options_default').select('Danish Krone')
-                cy.get('#currency_options_allow').select('Danish Krone')
-                cy.get('#save').click().wait(2000)
-            }
-        })
+        this.open_currency_options()
+        cy.get('#currency_options_base').select('Danish Krone')
+        cy.get('#currency_options_default').select('Danish Krone')
+        cy.get('#currency_options_allow').select('Danish Krone')
+        cy.get('#save').click().wait(2000)
 
         //Flush cache
         cy.get('#menu-magento-backend-system > [onclick="return false;"]').scrollIntoView().click()
