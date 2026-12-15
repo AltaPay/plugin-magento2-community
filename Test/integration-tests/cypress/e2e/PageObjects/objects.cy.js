@@ -43,6 +43,7 @@ class Order {
     cc_payment(CC_TERMINAL_NAME) {
         if (CC_TERMINAL_NAME) {
             cy.contains(CC_TERMINAL_NAME).click({ force: true })
+            cy.waitForLoader()
             cy.get('._active > .payment-method-content > :nth-child(5) > div.primary > .action').click().wait(2000)
         }
         cy.get('#creditCardNumberInput').type('4111111111111111')
@@ -61,6 +62,7 @@ class Order {
     klarna_payment(KLARNA_DKK_TERMINAL_NAME) {
         cy.contains(KLARNA_DKK_TERMINAL_NAME).click({ force: true })
         cy.wait(3000)
+        cy.waitForLoader()
         cy.get('._active > .payment-method-content > :nth-child(5) > div.primary > .action').click().wait(5000)
         cy.reload().wait(3000)
         cy.get('#radio_pay_later').click().wait(8000)
@@ -136,6 +138,7 @@ class Order {
     subscription_payment() {
         cy.fixture('config').then((admin) => {
             cy.contains(admin.SUBSCRIPTION_TERMINAL_NAME).click({ force: true })
+            cy.waitForLoader()
             cy.get('._active > .payment-method-content > :nth-child(5) > div.primary > .action').click().wait(3000)
             cy.get('#creditCardNumberInput').type('4111111111111111')
             cy.get('#emonth').type('01')
@@ -483,13 +486,12 @@ class Order {
         //Flush cache
         cy.get('#menu-magento-backend-system > [onclick="return false;"]').scrollIntoView().click({ force: true })
         cy.get('.item-system-cache > a').click()
-        cy.get('#flush_magento').click()
-        cy.get('#flush_system > span').click()
-        cy.get('.action-primary > span').click().wait(60000)
+        cy.flushMagentoCache()
     }
 
     ideal_payment(iDEAl_EUR_TERMINAL) {
         cy.contains(iDEAl_EUR_TERMINAL).click({ force: true })
+        cy.waitForLoader()
         cy.get('._active > .payment-method-content > :nth-child(5) > div.primary > .action').click().wait(2000)
         cy.get('#idealIssuer').select('AltaPay test issuer 1')
         cy.get('#pensioPaymentIdealSubmitButton').click()
@@ -535,9 +537,7 @@ class Order {
         //Flush cache
         cy.get('#menu-magento-backend-system > [onclick="return false;"]').scrollIntoView().click()
         cy.get('.item-system-cache > a').click()
-        cy.get('#flush_magento').click()
-        cy.get('#flush_system > span').click()
-        cy.get('.action-primary > span').click().wait(60000)
+        cy.flushMagentoCache()
     }
 
     create_customer_and_order() {
