@@ -51,7 +51,7 @@ class Notification extends Index implements CsrfAwareActionInterface
 
         try {
             if ($this->checkPost()) {
-                $post = $this->getRequest()->getParams();
+                $post = $this->getRequest()->getPostValue();
 
                 $callback   = new Callback($post);
                 $response   = $callback->call();
