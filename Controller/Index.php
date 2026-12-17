@@ -244,6 +244,30 @@ abstract class Index extends Action
     }
 
     /**
+     * With a terminal secret the checksum authenticates the callback. Without one, the callback
+     * has to return the orderToken that was sent with the transaction info when the payment was started.
+     *
+     * @param Order $order
+     * @param array $post
+     * @param string|null $secret
+     *
+     * @return bool
+     */
+    protected function isCallbackAuthentic($order, $post, $secret)
+    {
+        if (!empty($secret)) {
+            return $this->validateChecksum($post, $secret);
+        }
+        $callbackToken = (string)$order->getAltapayCallbackToken();
+        $orderToken    = $post['transaction_info']['orderToken'] ?? '';
+        if ($callbackToken === '' || !is_string($orderToken) || !hash_equals($callbackToken, $orderToken)) {
+            $this->altapayLogger->addCriticalLog('Exception', 'Callback token validation failed!');
+            return false;
+        }
+        return true;
+    }
+
+    /**
      * The token the cart is restored with, as the gateway returns the customer in a request
      * of its own that does not carry the session of the shop.
      *

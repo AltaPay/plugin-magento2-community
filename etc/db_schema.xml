@@ -44,6 +44,7 @@
     <column xsi:type="text" name="module_version" nullable="true" comment="Altapay Module Version"/>
     <column xsi:type="boolean" name="altapay_price_includes_tax" nullable="true" comment="Whether catalog prices entered from Magento Admin include tax."/>
     <column xsi:type="varchar" name="altapay_order_hash" nullable="true" comment="AltaPay Order Hash"/>
+    <column xsi:type="varchar" name="altapay_callback_token" nullable="true" length="64" comment="AltaPay Callback Token"/>
     <index referenceId="ALTAPAY_HASH" indexType="btree">
       <column name="altapay_order_hash"/>
     </index>

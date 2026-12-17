@@ -50,7 +50,6 @@ class Fail extends Index implements CsrfAwareActionInterface
         $this->writeLog();
         $status = '';
         try {
-            $this->generator->restoreOrderFromRequest($this->getRequest());
             $post          = $this->getRequest()->getPostValue();
             $status        = strtolower($post['status']);
             $merchantError = $this->handleMerchantErrorMessage();
@@ -69,7 +68,8 @@ class Fail extends Index implements CsrfAwareActionInterface
                 $storeCode
             );
             // Verify if the secret matches with the gateway
-            if (!$this->validateChecksum($post, $secret)) return;
+            if (!$this->isCallbackAuthentic($order, $post, $secret)) return;
+            $this->generator->restoreOrderFromRequest($this->getRequest());
             
             //Set order status, if available from the payment gateway
             switch ($status) {

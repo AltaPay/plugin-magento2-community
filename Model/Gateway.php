@@ -372,6 +372,11 @@ class Gateway implements GatewayInterface
         $data = null;
         //Transaction Info
         $transactionDetail = $this->helper->transactionDetail($orderId);
+        if (!$order->getAltapayCallbackToken()) {
+            $order->setAltapayCallbackToken($this->random->getRandomString(32));
+            $order->getResource()->save($order);
+        }
+        $transactionDetail['orderToken'] = $order->getAltapayCallbackToken();
         $payment = $order->getPayment();
         $post = $this->request->getPostValue();
         $request = new PaymentRequest($auth);

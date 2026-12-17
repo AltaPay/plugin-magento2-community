@@ -64,7 +64,7 @@ class Ok extends Index implements CsrfAwareActionInterface
             $storeCode
         );
         // Verify if the secret matches with the gateway
-        if (!$this->validateChecksum($post, $secret)) return;
+        if (!$this->isCallbackAuthentic($order, $post, $secret)) return;
         
         if (isset($post['avs_code']) && isset($post['avs_text'])) {
             $checkAvs = $this->generator->avsCheck(

@@ -146,7 +146,7 @@ class Ordersummary extends \Magento\Framework\View\Element\Template
      */
     public function getOrderId()
     {
-        return $this->request->getParam('shop_orderid');
+        return $this->request->getPost('shop_orderid');
     }
 
     /**
