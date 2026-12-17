@@ -82,8 +82,8 @@ class Notification extends Index implements CsrfAwareActionInterface
                     $storeScope,
                     $storeCode
                 );
-                // Verify if the secret matches with the gateway
-                if (!$this->validateChecksum($post, $secret)) return;
+                // Verify the checksum, or the order token
+                if (!$this->isCallbackAuthentic($order, $post, $secret)) return;
                 
                 $this->handleNotification($status, $msg, $merchantError);
             }
