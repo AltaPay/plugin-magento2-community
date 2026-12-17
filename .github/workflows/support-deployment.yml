@@ -16,7 +16,7 @@ jobs:
     
     # Configure AWS credentials
     - name: Configure AWS credentials
-      uses: aws-actions/configure-aws-credentials@v3
+      uses: aws-actions/configure-aws-credentials@v6
       with:
         aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
         aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -24,7 +24,7 @@ jobs:
         mask-aws-account-id: true
 
       # Checkout the repository to the GitHub Actions runner
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v5
       with:
         repository: AltaPay/plugin-infrastructure
         token: ${{ secrets.ACCESS_TOKEN }}
@@ -32,7 +32,7 @@ jobs:
 
     # Install version 1.0.8 of Terraform CLI
     - name: Setup Terraform
-      uses: hashicorp/setup-terraform@v2
+      uses: hashicorp/setup-terraform@v4
       with:
         terraform_version: 1.0.8
 
@@ -66,7 +66,7 @@ jobs:
    
     # Run Ansible playbook
     - name: Run playbook
-      uses: dawidd6/action-ansible-playbook@v2
+      uses: dawidd6/action-ansible-playbook@v8
       with:
         playbook: magento2-4-x.yml
         directory: deploy/plugins

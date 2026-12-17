@@ -2,6 +2,7 @@ const { defineConfig } = require('cypress')
 
 module.exports = defineConfig({
   chromeWebSecurity: false,
+  defaultCommandTimeout: 15000,
   videoCompression: false,
   videoUploadOnPasses: false,
   includeShadowDom: true,

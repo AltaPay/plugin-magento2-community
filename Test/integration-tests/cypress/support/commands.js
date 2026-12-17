@@ -23,3 +23,18 @@
 //
 // -- This will overwrite an existing command --
 // Cypress.Commands.overwrite('visit', (originalFn, url, options) => { ... })
+
+// Wait until the checkout loader is gone, otherwise it covers the Place Order button
+Cypress.Commands.add('waitForLoader', () => {
+    cy.get('.loading-mask', { timeout: 30000 }).should('not.be.visible')
+})
+
+// Flush the Magento cache once the admin scripts are loaded, the click handlers need them
+Cypress.Commands.add('flushMagentoCache', () => {
+    cy.window().its('setLocation', { timeout: 30000 }).should('be.a', 'function')
+    cy.get('#flush_magento').click()
+    cy.get('.message-success', { timeout: 30000 }).should('be.visible')
+    cy.window().its('confirmSetLocation', { timeout: 30000 }).should('be.a', 'function')
+    cy.get('#flush_system > span').click()
+    cy.get('.action-primary > span').click().wait(60000)
+})

@@ -522,6 +522,7 @@ describe('Payments', function () {
                     cy.get('body').then(($a) => {
                         if ($a.find("label:contains('" + admin.MOBILEPAY_TERMINAL_NAME + "')").length) {
                             cy.contains(admin.MOBILEPAY_TERMINAL_NAME).click().wait(5000)
+                            cy.waitForLoader()
                             cy.get('._active > .payment-method-content > :nth-child(5) > div.primary > .action > span').click().wait(15000)
                             cy.get('input[type="tel"]').first().click().clear().click().type(admin.MOBILEPAY_TEST_PHONE)
                             cy.contains('Continue').first().click().wait(10000)
