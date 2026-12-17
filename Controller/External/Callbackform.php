@@ -131,6 +131,14 @@ class Callbackform extends Action implements CsrfAwareActionInterface
                 $this->altapayLogger->addCriticalLog('Exception', 'Checksum validation failed!');
                 return;
             }
+        } else {
+            // Without a secret the callback has to return the orderToken sent with the payment request
+            $callbackToken = (string)$order->getAltapayCallbackToken();
+            $orderToken    = $post['transaction_info']['orderToken'] ?? '';
+            if ($callbackToken === '' || !is_string($orderToken) || !hash_equals($callbackToken, $orderToken)) {
+                $this->altapayLogger->addCriticalLog('Exception', 'Callback token validation failed!');
+                return;
+            }
         }
 
         $layoutFactory = $this->_objectManager->get(LayoutFactory::class);
